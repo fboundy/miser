@@ -41,7 +41,7 @@ def _hass_with_axle_session(start: str, end: str):
 
 
 def test_apply_axle_vpp_export_price_updates_overlapping_session_slots():
-    """Test Axle event slots are valued at the Axle export price."""
+    """Axle event slots are valued at the export tariff plus the Axle payment (#52)."""
     prices = pd.DataFrame(
         {"import": 20.0, "export": 15.0},
         index=pd.date_range("2099-07-20 00:00", periods=6, freq="30min", tz="UTC"),
@@ -52,8 +52,8 @@ def test_apply_axle_vpp_export_price_updates_overlapping_session_slots():
 
     assert prices["export"].tolist() == [
         15.0,
-        AXLE_VPP_EXPORT_PRICE,
-        AXLE_VPP_EXPORT_PRICE,
+        15.0 + AXLE_VPP_EXPORT_PRICE,
+        15.0 + AXLE_VPP_EXPORT_PRICE,
         15.0,
         15.0,
         15.0,
@@ -72,7 +72,7 @@ def test_apply_axle_vpp_export_price_does_not_update_buffer_only_slots():
 
     assert prices["export"].tolist() == [
         15.0,
-        AXLE_VPP_EXPORT_PRICE,
+        15.0 + AXLE_VPP_EXPORT_PRICE,
         15.0,
         15.0,
     ]

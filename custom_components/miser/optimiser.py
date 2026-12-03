@@ -1926,7 +1926,11 @@ def _soc_value(value) -> float | None:
 
 
 def _apply_axle_vpp_export_price(hass: HomeAssistant, prices: pd.DataFrame, freq: pd.Timedelta) -> None:
-    """Value export during an Axle VPP session at the fixed Axle session price."""
+    """Add the Axle VPP session payment to the export price of slots in the session.
+
+    Axle pays on top of the export tariff: the units are still settled at the tariff (#52).
+    `prices` is rebuilt from the tariffs every run, so this adds the payment once.
+    """
     axle_window = axle_vpp_control_window(hass)
     if axle_window is None:
         return
@@ -1938,9 +1942,9 @@ def _apply_axle_vpp_export_price(hass: HomeAssistant, prices: pd.DataFrame, freq
     if not mask.any():
         return
 
-    prices.loc[mask, "export"] = AXLE_VPP_EXPORT_PRICE
+    prices.loc[mask, "export"] += AXLE_VPP_EXPORT_PRICE
     _LOGGER.info(
-        "Applied Axle VPP export price %.1fp/kWh to %d optimiser price slots from %s to %s",
+        "Added the %.1fp/kWh Axle VPP payment to the export price of %d slots from %s to %s",
         AXLE_VPP_EXPORT_PRICE,
         int(mask.sum()),
         session_start.isoformat(),
